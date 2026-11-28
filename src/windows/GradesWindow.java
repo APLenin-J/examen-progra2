@@ -1,22 +1,29 @@
+// Ref: P2-7B-ORION
 package windows;
 
 import java.awt.BorderLayout;
 import java.awt.Dimension;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.awt.Insets;
 
 import javax.swing.BorderFactory;
 import javax.swing.JFrame;
+import javax.swing.JOptionPane;
 import javax.swing.JScrollPane;
 
+import ui.components.MyButton;
 import ui.components.MyPanel;
-import ui.themes.BaseTheme;
 import ui.components.MyTable;
+import ui.components.MyTextField;
+import ui.themes.BaseTheme;
 
 public class GradesWindow extends JFrame {
     public GradesWindow() {
         setTitle("Grades Window");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setSize(920, 640);
-        setMinimumSize(new Dimension(520, 620));
+        setMinimumSize(new Dimension(540, 360));
 
         BaseTheme baseTheme = new BaseTheme();
         getContentPane().setBackground(baseTheme.primaryBase());
@@ -25,7 +32,7 @@ public class GradesWindow extends JFrame {
         panel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
         add(panel);
 
-        // mock data
+        // Datos iniciales.
         String[] columns = { "Subject", "Grade" };
         Object[][] data = {
                 { "Math", 85 },
@@ -34,10 +41,97 @@ public class GradesWindow extends JFrame {
                 { "Programming", 95 },
                 { "English", 48 }
         };
+
         MyTable table = new MyTable(columns, data, baseTheme);
         JScrollPane scrollPane = table.inScrollPane();
         panel.add(scrollPane, BorderLayout.CENTER);
 
+        
+        MyPanel formPanel = new MyPanel(baseTheme, 8, new GridBagLayout());
+        formPanel.setBorder(BorderFactory.createEmptyBorder(2, 5, 2, 5));
+
+        GridBagConstraints constraints = new GridBagConstraints();
+        constraints.gridy = 0;
+        constraints.fill = GridBagConstraints.HORIZONTAL;
+        constraints.insets = new Insets(4, 5, 4, 5);
+
+        MyTextField subjectField = new MyTextField("Materia", baseTheme);
+        subjectField.setColumns(15);
+        subjectField.setPreferredSize(new Dimension(190, 36));
+
+        MyTextField gradeField = new MyTextField("Nota (0-100)", baseTheme);
+        gradeField.setColumns(8);
+        gradeField.setPreferredSize(new Dimension(120, 36));
+
+        MyButton addButton = new MyButton("Agregar", baseTheme, 10);
+        addButton.setPreferredSize(new Dimension(110, 36));
+
+        constraints.gridx = 0;
+        constraints.weightx = 1.0;
+        formPanel.add(subjectField, constraints);
+
+        constraints.gridx = 1;
+        constraints.weightx = 0.65;
+        formPanel.add(gradeField, constraints);
+
+        constraints.gridx = 2;
+        constraints.weightx = 0.0;
+        formPanel.add(addButton, constraints);
+
+        panel.add(formPanel, BorderLayout.SOUTH);
+
+        
+        addButton.addActionListener(event -> {
+            String subject = subjectField.getText().trim();
+            String gradeText = gradeField.getText().trim();
+
+            if (subject.isEmpty()) {
+                JOptionPane.showMessageDialog(this,
+                        "La materia no puede estar vacía.",
+                        "Dato inválido",
+                        JOptionPane.ERROR_MESSAGE);
+                subjectField.requestFocusInWindow();
+                return;
+            }
+
+            if (gradeText.isEmpty()) {
+                JOptionPane.showMessageDialog(this,
+                        "Debes ingresar una nota entera entre 0 y 100.",
+                        "Dato inválido",
+                        JOptionPane.ERROR_MESSAGE);
+                gradeField.requestFocusInWindow();
+                return;
+            }
+
+            final int grade;
+            try {
+                grade = Integer.parseInt(gradeText);
+            } catch (NumberFormatException exception) {
+                JOptionPane.showMessageDialog(this,
+                        "La nota debe ser un número entero.",
+                        "Dato inválido",
+                        JOptionPane.ERROR_MESSAGE);
+                gradeField.requestFocusInWindow();
+                return;
+            }
+
+            if (grade < 0 || grade > 100) {
+                JOptionPane.showMessageDialog(this,
+                        "La nota debe estar entre 0 y 100.",
+                        "Nota fuera de rango",
+                        JOptionPane.ERROR_MESSAGE);
+                gradeField.requestFocusInWindow();
+                return;
+            }
+
+            table.addRow(new Object[] { subject, grade });
+
+            subjectField.setText("");
+            gradeField.setText("");
+            subjectField.requestFocusInWindow();
+        });
+
+        setLocationRelativeTo(null);
         setVisible(true);
     }
 }
