@@ -3,7 +3,7 @@ package windows;
 
 import java.awt.BorderLayout;
 import java.awt.Dimension;
-import java.awt.FlowLayout;
+import java.awt.Font;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.GridLayout;
@@ -11,6 +11,7 @@ import java.awt.Insets;
 
 import javax.swing.BorderFactory;
 import javax.swing.JFrame;
+import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JScrollPane;
 
@@ -35,7 +36,7 @@ public class GradesWindow extends JFrame {
         panel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
         add(panel);
 
-        // Datos iniciales .
+        // Datos iniciales.
         String[] columns = { "Subject", "Grade" };
         Object[][] data = {
                 { "Math", 85 },
@@ -49,7 +50,7 @@ public class GradesWindow extends JFrame {
         JScrollPane scrollPane = table.inScrollPane();
         panel.add(scrollPane, BorderLayout.CENTER);
 
-        
+       
         MyPanel controlsPanel = new MyPanel(baseTheme, 10, new GridLayout(2, 1, 0, 8));
 
         
@@ -85,13 +86,37 @@ public class GradesWindow extends JFrame {
         formPanel.add(addButton, formConstraints);
 
         
-        MyPanel actionsPanel = new MyPanel(baseTheme, 8, new FlowLayout(FlowLayout.LEFT));
+        MyPanel actionsPanel = new MyPanel(baseTheme, 8, new GridBagLayout());
         actionsPanel.setBorder(BorderFactory.createEmptyBorder(2, 5, 2, 5));
 
         MyButton deleteButton = new MyButton("Borrar", baseTheme, 10);
         deleteButton.setPreferredSize(new Dimension(110, 36));
 
-        actionsPanel.add(deleteButton);
+        MyButton averageButton = new MyButton("Promedio", baseTheme, 10);
+        averageButton.setPreferredSize(new Dimension(120, 36));
+
+        JLabel averageLabel = new JLabel(
+                "Promedio (7B): " + String.format("%.2f", table.getAverage())
+        );
+        averageLabel.setForeground(baseTheme.textOverColor());
+        averageLabel.setFont(baseTheme.font(Font.BOLD, 16));
+        averageLabel.setHorizontalAlignment(JLabel.LEFT);
+
+        GridBagConstraints actionConstraints = new GridBagConstraints();
+        actionConstraints.gridy = 0;
+        actionConstraints.fill = GridBagConstraints.HORIZONTAL;
+        actionConstraints.insets = new Insets(4, 5, 4, 5);
+
+        actionConstraints.gridx = 0;
+        actionConstraints.weightx = 0.0;
+        actionsPanel.add(deleteButton, actionConstraints);
+
+        actionConstraints.gridx = 1;
+        actionsPanel.add(averageButton, actionConstraints);
+
+        actionConstraints.gridx = 2;
+        actionConstraints.weightx = 1.0;
+        actionsPanel.add(averageLabel, actionConstraints);
 
         controlsPanel.add(formPanel);
         controlsPanel.add(actionsPanel);
@@ -168,6 +193,30 @@ public class GradesWindow extends JFrame {
                         JOptionPane.WARNING_MESSAGE
                 );
             }
+        });
+
+        
+        averageButton.addActionListener(event -> {
+            if (table.isEmpty()) {
+                averageLabel.setText("Promedio (7B): —");
+
+                JOptionPane.showMessageDialog(
+                        this,
+                        "No hay notas para calcular el promedio.",
+                        "Sin notas",
+                        JOptionPane.INFORMATION_MESSAGE
+                );
+                return;
+            }
+
+            double average = table.getAverage();
+
+            averageLabel.setText(
+                    "Promedio (7B): " + String.format("%.2f", average)
+            );
+
+            averageLabel.revalidate();
+            averageLabel.repaint();
         });
 
         setLocationRelativeTo(null);

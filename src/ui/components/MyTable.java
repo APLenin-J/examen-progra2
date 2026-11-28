@@ -83,6 +83,29 @@ public class MyTable extends JTable {
         return true;
     }
 
+    
+    public boolean isEmpty() {
+        return model.getRowCount() == 0;
+    }
+
+    
+    public double getAverage() {
+        int rowCount = model.getRowCount();
+
+        if (rowCount == 0) {
+            return 0.0;
+        }
+
+        double total = 0.0;
+
+        for (int row = 0; row < rowCount; row++) {
+            Object value = model.getValueAt(row, 1);
+            total += ((Number) value).doubleValue();
+        }
+
+        return total / rowCount;
+    }
+
     public JScrollPane inScrollPane() {
         JScrollPane scrollPane = new JScrollPane(this);
         Color border = theme.buttonBorderColor();
