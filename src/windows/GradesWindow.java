@@ -35,8 +35,8 @@ public class GradesWindow extends JFrame {
         MyPanel panel = new MyPanel(baseTheme, 10, new BorderLayout(0, 15));
         panel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
         add(panel);
-
-        // Datos iniciales.
+        
+        // Datos iniciales
         String[] columns = { "Subject", "Grade" };
         Object[][] data = {
                 { "Math", 85 },
@@ -50,11 +50,13 @@ public class GradesWindow extends JFrame {
         JScrollPane scrollPane = table.inScrollPane();
         panel.add(scrollPane, BorderLayout.CENTER);
 
-       
-        MyPanel controlsPanel = new MyPanel(baseTheme, 10, new GridLayout(2, 1, 0, 8));
+        MyPanel controlsPanel = new MyPanel(
+                baseTheme, 10, new GridLayout(2, 1, 0, 8)
+        );
 
-        
-        MyPanel formPanel = new MyPanel(baseTheme, 8, new GridBagLayout());
+        MyPanel formPanel = new MyPanel(
+                baseTheme, 8, new GridBagLayout()
+        );
         formPanel.setBorder(BorderFactory.createEmptyBorder(2, 5, 2, 5));
 
         GridBagConstraints formConstraints = new GridBagConstraints();
@@ -85,8 +87,9 @@ public class GradesWindow extends JFrame {
         formConstraints.weightx = 0.0;
         formPanel.add(addButton, formConstraints);
 
-        
-        MyPanel actionsPanel = new MyPanel(baseTheme, 8, new GridBagLayout());
+        MyPanel actionsPanel = new MyPanel(
+                baseTheme, 8, new GridBagLayout()
+        );
         actionsPanel.setBorder(BorderFactory.createEmptyBorder(2, 5, 2, 5));
 
         MyButton deleteButton = new MyButton("Borrar", baseTheme, 10);
@@ -123,7 +126,6 @@ public class GradesWindow extends JFrame {
 
         panel.add(controlsPanel, BorderLayout.SOUTH);
 
-        
         addButton.addActionListener(event -> {
             String subject = subjectField.getText().trim();
             String gradeText = gradeField.getText().trim();
@@ -183,7 +185,6 @@ public class GradesWindow extends JFrame {
             subjectField.requestFocusInWindow();
         });
 
-        
         deleteButton.addActionListener(event -> {
             if (!table.removeSelectedRow()) {
                 JOptionPane.showMessageDialog(
@@ -195,7 +196,6 @@ public class GradesWindow extends JFrame {
             }
         });
 
-        
         averageButton.addActionListener(event -> {
             if (table.isEmpty()) {
                 averageLabel.setText("Promedio (7B): —");

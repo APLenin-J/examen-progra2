@@ -27,7 +27,7 @@ public class BaseTheme implements Theme {
 
     @Override
     public Color primary() {
-        return hex("#7AAACEd");
+        return hex("#7AAACE");
     }
 
     @Override
