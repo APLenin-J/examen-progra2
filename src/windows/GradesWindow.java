@@ -3,8 +3,10 @@ package windows;
 
 import java.awt.BorderLayout;
 import java.awt.Dimension;
+import java.awt.FlowLayout;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
+import java.awt.GridLayout;
 import java.awt.Insets;
 
 import javax.swing.BorderFactory;
@@ -19,6 +21,7 @@ import ui.components.MyTextField;
 import ui.themes.BaseTheme;
 
 public class GradesWindow extends JFrame {
+
     public GradesWindow() {
         setTitle("Grades Window");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -32,7 +35,7 @@ public class GradesWindow extends JFrame {
         panel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
         add(panel);
 
-        // Datos iniciales.
+        // Datos iniciales .
         String[] columns = { "Subject", "Grade" };
         Object[][] data = {
                 { "Math", 85 },
@@ -47,13 +50,16 @@ public class GradesWindow extends JFrame {
         panel.add(scrollPane, BorderLayout.CENTER);
 
         
+        MyPanel controlsPanel = new MyPanel(baseTheme, 10, new GridLayout(2, 1, 0, 8));
+
+        
         MyPanel formPanel = new MyPanel(baseTheme, 8, new GridBagLayout());
         formPanel.setBorder(BorderFactory.createEmptyBorder(2, 5, 2, 5));
 
-        GridBagConstraints constraints = new GridBagConstraints();
-        constraints.gridy = 0;
-        constraints.fill = GridBagConstraints.HORIZONTAL;
-        constraints.insets = new Insets(4, 5, 4, 5);
+        GridBagConstraints formConstraints = new GridBagConstraints();
+        formConstraints.gridy = 0;
+        formConstraints.fill = GridBagConstraints.HORIZONTAL;
+        formConstraints.insets = new Insets(4, 5, 4, 5);
 
         MyTextField subjectField = new MyTextField("Materia", baseTheme);
         subjectField.setColumns(15);
@@ -66,19 +72,31 @@ public class GradesWindow extends JFrame {
         MyButton addButton = new MyButton("Agregar", baseTheme, 10);
         addButton.setPreferredSize(new Dimension(110, 36));
 
-        constraints.gridx = 0;
-        constraints.weightx = 1.0;
-        formPanel.add(subjectField, constraints);
+        formConstraints.gridx = 0;
+        formConstraints.weightx = 1.0;
+        formPanel.add(subjectField, formConstraints);
 
-        constraints.gridx = 1;
-        constraints.weightx = 0.65;
-        formPanel.add(gradeField, constraints);
+        formConstraints.gridx = 1;
+        formConstraints.weightx = 0.65;
+        formPanel.add(gradeField, formConstraints);
 
-        constraints.gridx = 2;
-        constraints.weightx = 0.0;
-        formPanel.add(addButton, constraints);
+        formConstraints.gridx = 2;
+        formConstraints.weightx = 0.0;
+        formPanel.add(addButton, formConstraints);
 
-        panel.add(formPanel, BorderLayout.SOUTH);
+        
+        MyPanel actionsPanel = new MyPanel(baseTheme, 8, new FlowLayout(FlowLayout.LEFT));
+        actionsPanel.setBorder(BorderFactory.createEmptyBorder(2, 5, 2, 5));
+
+        MyButton deleteButton = new MyButton("Borrar", baseTheme, 10);
+        deleteButton.setPreferredSize(new Dimension(110, 36));
+
+        actionsPanel.add(deleteButton);
+
+        controlsPanel.add(formPanel);
+        controlsPanel.add(actionsPanel);
+
+        panel.add(controlsPanel, BorderLayout.SOUTH);
 
         
         addButton.addActionListener(event -> {
@@ -86,40 +104,49 @@ public class GradesWindow extends JFrame {
             String gradeText = gradeField.getText().trim();
 
             if (subject.isEmpty()) {
-                JOptionPane.showMessageDialog(this,
+                JOptionPane.showMessageDialog(
+                        this,
                         "La materia no puede estar vacía.",
                         "Dato inválido",
-                        JOptionPane.ERROR_MESSAGE);
+                        JOptionPane.ERROR_MESSAGE
+                );
                 subjectField.requestFocusInWindow();
                 return;
             }
 
             if (gradeText.isEmpty()) {
-                JOptionPane.showMessageDialog(this,
+                JOptionPane.showMessageDialog(
+                        this,
                         "Debes ingresar una nota entera entre 0 y 100.",
                         "Dato inválido",
-                        JOptionPane.ERROR_MESSAGE);
+                        JOptionPane.ERROR_MESSAGE
+                );
                 gradeField.requestFocusInWindow();
                 return;
             }
 
             final int grade;
+
             try {
                 grade = Integer.parseInt(gradeText);
             } catch (NumberFormatException exception) {
-                JOptionPane.showMessageDialog(this,
+                JOptionPane.showMessageDialog(
+                        this,
                         "La nota debe ser un número entero.",
                         "Dato inválido",
-                        JOptionPane.ERROR_MESSAGE);
+                        JOptionPane.ERROR_MESSAGE
+                );
                 gradeField.requestFocusInWindow();
                 return;
             }
 
             if (grade < 0 || grade > 100) {
-                JOptionPane.showMessageDialog(this,
+                JOptionPane.showMessageDialog(
+                        this,
                         "La nota debe estar entre 0 y 100.",
                         "Nota fuera de rango",
-                        JOptionPane.ERROR_MESSAGE);
+                        JOptionPane.ERROR_MESSAGE
+                );
                 gradeField.requestFocusInWindow();
                 return;
             }
@@ -129,6 +156,18 @@ public class GradesWindow extends JFrame {
             subjectField.setText("");
             gradeField.setText("");
             subjectField.requestFocusInWindow();
+        });
+
+        
+        deleteButton.addActionListener(event -> {
+            if (!table.removeSelectedRow()) {
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Selecciona una nota de la tabla para borrarla.",
+                        "Sin selección",
+                        JOptionPane.WARNING_MESSAGE
+                );
+            }
         });
 
         setLocationRelativeTo(null);
