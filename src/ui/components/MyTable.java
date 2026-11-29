@@ -99,8 +99,12 @@ public class MyTable extends JTable {
         double total = 0.0;
 
         for (int row = 0; row < rowCount; row++) {
-            Object value = model.getValueAt(row, 1);
-            total += ((Number) value).doubleValue();
+            Object gradeValue = model.getValueAt(row, 1);
+            if (gradeValue instanceof Number) {
+                total += ((Number) gradeValue).doubleValue();
+            } else {
+                total += Double.parseDouble(gradeValue.toString());
+            }
         }
 
         return total / rowCount;

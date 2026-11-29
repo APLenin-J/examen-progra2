@@ -1,4 +1,4 @@
-// Ref: P2-7B-ORION
+﻿// Ref: P2-7B-ORION
 package windows;
 
 import java.awt.BorderLayout;
@@ -35,7 +35,7 @@ public class GradesWindow extends JFrame {
         MyPanel panel = new MyPanel(baseTheme, 10, new BorderLayout(0, 15));
         panel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
         add(panel);
-        
+
         // Datos iniciales
         String[] columns = { "Subject", "Grade" };
         Object[][] data = {
@@ -50,13 +50,8 @@ public class GradesWindow extends JFrame {
         JScrollPane scrollPane = table.inScrollPane();
         panel.add(scrollPane, BorderLayout.CENTER);
 
-        MyPanel controlsPanel = new MyPanel(
-                baseTheme, 10, new GridLayout(2, 1, 0, 8)
-        );
-
-        MyPanel formPanel = new MyPanel(
-                baseTheme, 8, new GridBagLayout()
-        );
+        MyPanel controlsPanel = new MyPanel(baseTheme, 10, new GridLayout(2, 1, 0, 8));
+        MyPanel formPanel = new MyPanel(baseTheme, 8, new GridBagLayout());
         formPanel.setBorder(BorderFactory.createEmptyBorder(2, 5, 2, 5));
 
         GridBagConstraints formConstraints = new GridBagConstraints();
@@ -87,9 +82,8 @@ public class GradesWindow extends JFrame {
         formConstraints.weightx = 0.0;
         formPanel.add(addButton, formConstraints);
 
-        MyPanel actionsPanel = new MyPanel(
-                baseTheme, 8, new GridBagLayout()
-        );
+
+        MyPanel actionsPanel = new MyPanel(baseTheme, 8, new GridBagLayout());
         actionsPanel.setBorder(BorderFactory.createEmptyBorder(2, 5, 2, 5));
 
         MyButton deleteButton = new MyButton("Borrar", baseTheme, 10);
@@ -98,9 +92,7 @@ public class GradesWindow extends JFrame {
         MyButton averageButton = new MyButton("Promedio", baseTheme, 10);
         averageButton.setPreferredSize(new Dimension(120, 36));
 
-        JLabel averageLabel = new JLabel(
-                "Promedio (7B): " + String.format("%.2f", table.getAverage())
-        );
+        JLabel averageLabel = new JLabel("Promedio (7B): " + String.format("%.2f", table.getAverage()));
         averageLabel.setForeground(baseTheme.textOverColor());
         averageLabel.setFont(baseTheme.font(Font.BOLD, 16));
         averageLabel.setHorizontalAlignment(JLabel.LEFT);
@@ -131,23 +123,15 @@ public class GradesWindow extends JFrame {
             String gradeText = gradeField.getText().trim();
 
             if (subject.isEmpty()) {
-                JOptionPane.showMessageDialog(
-                        this,
-                        "La materia no puede estar vacía.",
-                        "Dato inválido",
-                        JOptionPane.ERROR_MESSAGE
-                );
+                JOptionPane.showMessageDialog(this,
+                        "La materia no puede estar vacía.", "Dato inválido", JOptionPane.ERROR_MESSAGE);
                 subjectField.requestFocusInWindow();
                 return;
             }
 
             if (gradeText.isEmpty()) {
-                JOptionPane.showMessageDialog(
-                        this,
-                        "Debes ingresar una nota entera entre 0 y 100.",
-                        "Dato inválido",
-                        JOptionPane.ERROR_MESSAGE
-                );
+                JOptionPane.showMessageDialog(this,
+                        "Debes ingresar una nota entera entre 0 y 100.", "Dato inválido", JOptionPane.ERROR_MESSAGE);
                 gradeField.requestFocusInWindow();
                 return;
             }
@@ -157,23 +141,15 @@ public class GradesWindow extends JFrame {
             try {
                 grade = Integer.parseInt(gradeText);
             } catch (NumberFormatException exception) {
-                JOptionPane.showMessageDialog(
-                        this,
-                        "La nota debe ser un número entero.",
-                        "Dato inválido",
-                        JOptionPane.ERROR_MESSAGE
-                );
+                JOptionPane.showMessageDialog(this,
+                        "La nota debe ser un número entero.", "Dato inválido", JOptionPane.ERROR_MESSAGE);
                 gradeField.requestFocusInWindow();
                 return;
             }
 
             if (grade < 0 || grade > 100) {
-                JOptionPane.showMessageDialog(
-                        this,
-                        "La nota debe estar entre 0 y 100.",
-                        "Nota fuera de rango",
-                        JOptionPane.ERROR_MESSAGE
-                );
+                JOptionPane.showMessageDialog(this,
+                        "La nota debe estar entre 0 y 100.", "Nota fuera de rango", JOptionPane.ERROR_MESSAGE);
                 gradeField.requestFocusInWindow();
                 return;
             }
@@ -183,38 +159,39 @@ public class GradesWindow extends JFrame {
             subjectField.setText("");
             gradeField.setText("");
             subjectField.requestFocusInWindow();
+
+
+            averageLabel.setText("Promedio (7B): " + String.format("%.2f", table.getAverage()));
+            averageLabel.revalidate();
+            averageLabel.repaint();
         });
+
 
         deleteButton.addActionListener(event -> {
             if (!table.removeSelectedRow()) {
-                JOptionPane.showMessageDialog(
-                        this,
-                        "Selecciona una nota de la tabla para borrarla.",
-                        "Sin selección",
-                        JOptionPane.WARNING_MESSAGE
-                );
-            }
-        });
-
-        averageButton.addActionListener(event -> {
-            if (table.isEmpty()) {
-                averageLabel.setText("Promedio (7B): —");
-
-                JOptionPane.showMessageDialog(
-                        this,
-                        "No hay notas para calcular el promedio.",
-                        "Sin notas",
-                        JOptionPane.INFORMATION_MESSAGE
-                );
+                JOptionPane.showMessageDialog(this,
+                        "Selecciona una nota de la tabla para borrarla.", "Sin selección", JOptionPane.WARNING_MESSAGE);
                 return;
             }
 
-            double average = table.getAverage();
 
-            averageLabel.setText(
-                    "Promedio (7B): " + String.format("%.2f", average)
-            );
+            if (table.isEmpty()) {
+                 averageLabel.setText("Promedio (7B): No hay notas");
+            } else {
+                averageLabel.setText("Promedio (7B): " + String.format("%.2f", table.getAverage()));
+            }
+        });
 
+
+        averageButton.addActionListener(event -> {
+            if (table.isEmpty()) {
+                 averageLabel.setText("Promedio (7B): No hay notas");
+                JOptionPane.showMessageDialog(this,
+                        "No hay notas para calcular el promedio.", "Sin notas", JOptionPane.INFORMATION_MESSAGE);
+                return;
+            }
+
+            averageLabel.setText("Promedio (7B): " + String.format("%.2f", table.getAverage()));
             averageLabel.revalidate();
             averageLabel.repaint();
         });

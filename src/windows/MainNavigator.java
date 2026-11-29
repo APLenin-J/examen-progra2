@@ -14,9 +14,11 @@ public class MainNavigator {
     }
 
     public void setAction(String actionRoute) {
-        if (actionRoute == "login") {
+        // == compara referencias (identidad), no el contenido de los String.
+        // equals() compara el texto y funciona aunque los String sean objetos distintos.
+        if ("login".equals(actionRoute)) {
             showLogin();
-        } else if (actionRoute == "grades") {
+        } else if ("grades".equals(actionRoute)) {
             showGrades();
         }
     }
