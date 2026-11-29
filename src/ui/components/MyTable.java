@@ -1,3 +1,4 @@
+// Ref: P2-7B-ORION
 package ui.components;
 
 import java.awt.Color;
@@ -41,7 +42,6 @@ public class MyTable extends JTable {
         styleCells();
         styleHeader();
         setData(rData);
-
     }
 
     private void styleCells() {
@@ -70,6 +70,46 @@ public class MyTable extends JTable {
         model.addRow(row);
     }
 
+    public boolean removeSelectedRow() {
+        int selectedViewRow = getSelectedRow();
+
+        if (selectedViewRow == -1) {
+            return false;
+        }
+
+        int selectedModelRow = convertRowIndexToModel(selectedViewRow);
+        model.removeRow(selectedModelRow);
+
+        return true;
+    }
+
+    
+    public boolean isEmpty() {
+        return model.getRowCount() == 0;
+    }
+
+    
+    public double getAverage() {
+        int rowCount = model.getRowCount();
+
+        if (rowCount == 0) {
+            return 0.0;
+        }
+
+        double total = 0.0;
+
+        for (int row = 0; row < rowCount; row++) {
+            Object gradeValue = model.getValueAt(row, 1);
+            if (gradeValue instanceof Number) {
+                total += ((Number) gradeValue).doubleValue();
+            } else {
+                total += Double.parseDouble(gradeValue.toString());
+            }
+        }
+
+        return total / rowCount;
+    }
+
     public JScrollPane inScrollPane() {
         JScrollPane scrollPane = new JScrollPane(this);
         Color border = theme.buttonBorderColor();
@@ -77,5 +117,4 @@ public class MyTable extends JTable {
         scrollPane.getViewport().setBackground(theme.primaryBase());
         return scrollPane;
     }
-
 }
